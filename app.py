@@ -66,32 +66,28 @@ if uploaded is not None:
 
     probs = model.predict(arr, verbose=0)[0]
 
-
+    # Get the top three predictions
     top3_idx = np.argsort(probs)[::-1][:3]
 
+    best_idx = int(top3_idx[0])
+    best_conf = float(probs[best_idx])
 
-#TODO 7 — Get the top three predictions
-
-best_idx = int(top3_idx[0])
-
-best_conf = float(probs[best_idx])
-
-st.subheader(
-    f"Top Prediction: {labels[best_idx].title()} "
-    f"({best_conf:.1%})"
-)
-
-if best_conf < 0.60:
-    st.warning(
-        "Low confidence: image may be blurry, "
-        "off-angle, or outside the 5 trained species."
+    st.subheader(
+        f"Top Prediction: {labels[best_idx].title()} "
+        f"({best_conf:.1%})"
     )
 
-st.write("### Top-3 Species Probabilities")
+    if best_conf < 0.60:
+        st.warning(
+            "Low confidence: image may be blurry, "
+            "off-angle, or outside the 5 trained species."
+        )
 
-chart_data = {
-    labels[int(i)].title(): float(probs[int(i)])
-    for i in top3_idx
-}
+    st.write("### Top-3 Species Probabilities")
 
-st.bar_chart(chart_data)
+    chart_data = {
+        labels[int(i)].title(): float(probs[int(i)])
+        for i in top3_idx
+    }
+
+    st.bar_chart(chart_data)
